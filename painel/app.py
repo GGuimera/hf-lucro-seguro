@@ -14,7 +14,7 @@ import streamlit as st
 import sys
 sys.path.append(str(Path(__file__).resolve().parent))
 import regiao as R
-from modelo import BANCO, BRASIL, ceagesp_diario, media_brasil  # BANCO: banco local ou, online, o montado dos dados públicos
+from modelo import BANCO, BRASIL, ceagesp_diario, emendar, media_brasil  # BANCO: banco local ou, online, o montado dos dados públicos
 
 # Cores (paleta validada para fundo escuro e daltonismo) — uma cor fixa por ano
 CORES_ANOS = {2019: "#008300", 2020: "#9085e9", 2021: "#e66767",
@@ -88,6 +88,59 @@ def mensal_extra(produto, ceasa):
     d = pd.concat(partes).sort_values("ordem").drop_duplicates("mes")
     return pd.DataFrame({"ano": d["mes"].str[:4].astype(int), "mes": d["mes"].str[5:7].astype(int),
                          "preco": d["preco"], "fonte": d["fonte"]})
+
+
+REFERENCIAS = ["CEASAMINAS - BELO HORIZONTE", "CEAGESP - SAO PAULO"]  # markets with monthly data after the Conab daily end
+
+
+def serie_propria(produto, ceasa, un):
+    """Monthly Conab-scale price of one market: Conab daily, then its own newer monthly sources.
+    Other sources are rescaled to Conab by the median ratio (emendar, >=6 common months); the Conab bulletin is the same price."""
+    d = df[(df["produto"] == produto) & (df["ceasa"] == ceasa) & (df["unidade"] == un)]
+    s = d.groupby(d["data"].dt.to_period("M"))["preco"].mean()
+    ex = mensal_extra(produto, ceasa)
+    if s.empty or ex.empty:
+        return s
+    ex = ex.assign(periodo=pd.PeriodIndex([f"{a}-{m:02d}" for a, m in zip(ex["ano"], ex["mes"])], freq="M"))
+    conab = ex["fonte"].str.startswith("Conab")
+    if (~conab).any():
+        base = pd.DataFrame({"ceasa": ceasa, "produto": produto, "unidade": un, "periodo": s.index, "preco": s.values})
+        s = emendar(base, ex[~conab].assign(ceasa=ceasa, produto=produto)).groupby("periodo")["preco"].mean()
+    if un == "KG":
+        b = ex[conab].set_index("periodo")["preco"]
+        s = pd.concat([s, b[~b.index.isin(s.index)]])
+    return s.sort_index()
+
+
+@st.cache_data(ttl=6 * 3600)
+def mensal_completo(produto, ceasa, un):
+    """Monthly price with no gaps up to the newest month a reference market has. Columns: periodo, preco, estimado.
+    estimado = not a Conab price (daily or bulletin): another source rescaled, or a reference market x median ratio."""
+    s = serie_propria(produto, ceasa, un)
+    if s.empty:
+        return pd.DataFrame(columns=["periodo", "preco", "estimado"])
+    d = df[(df["produto"] == produto) & (df["ceasa"] == ceasa) & (df["unidade"] == un)]
+    conab = set(d["data"].dt.to_period("M"))
+    ex = mensal_extra(produto, ceasa)
+    if un == "KG":
+        conab |= {pd.Period(f"{a}-{m:02d}", "M") for a, m, f in zip(ex["ano"], ex["mes"], ex["fonte"]) if f.startswith("Conab")}
+    boletim = conab - set(d["data"].dt.to_period("M"))
+    for ref in REFERENCIAS:
+        if ref == ceasa:
+            continue
+        r = serie_propria(produto, ref, un)
+        comum = s.index.intersection(r.index).difference(pd.PeriodIndex(list(boletim), freq="M"))[-12:]
+        if len(comum) < 6:
+            continue
+        est = r * float((s[comum] / r[comum]).median())
+        # Conab bulletin can be off (Rio potato 2026: half of Ceasa-RJ's own price); beyond +-35% of the estimate, use the estimate
+        ruins = [p for p in boletim if p in est.index and abs(s[p] / est[p] - 1) > 0.35]
+        if ruins:
+            s[ruins] = est[ruins].values
+        conab, boletim = conab - set(ruins), set()
+        falta = r.index[(r.index > s.index.min()) & ~r.index.isin(s.index)]
+        s = pd.concat([s, est[falta]]).sort_index()
+    return pd.DataFrame({"periodo": s.index, "preco": s.values, "estimado": [p not in conab for p in s.index]})
 
 
 def brl(v):
@@ -222,11 +275,27 @@ if dados["unidade"].iloc[0] == "KG":  # as fontes mensais novas são em R$/kg
         fonte_anos = f"{fonte_anos}; a partir de {MESES[p['mes'] - 1].lower()}/{p['ano']}: {novas}" if len(mensal) else novas
         mensal = pd.concat([mensal, extra[["ano", "mes", "preco"]]], ignore_index=True)
 ano_atual = pd.Timestamp.today().year
+mensal = mensal.assign(estimado=False)
+completo = mensal_completo(produto, ceasa, dados["unidade"].iloc[0])
+if fonte_anos.startswith("Conab") and "a partir de" not in fonte_anos:  # only on the Conab scale; other scales would mix
+    est = completo[completo["estimado"]]
+    est = pd.DataFrame({"ano": est["periodo"].dt.year, "mes": est["periodo"].dt.month, "preco": est["preco"], "estimado": True})
+    tem = set(zip(mensal["ano"], mensal["mes"]))
+    est = est[[(a, m) not in tem for a, m in zip(est["ano"], est["mes"])] & (est["ano"] >= mensal["ano"].max())]
+    mensal = pd.concat([mensal, est], ignore_index=True)
 mensal = mensal[(mensal.groupby("ano")["mes"].transform("count") >= 2) | (mensal["ano"] == ano_atual)]  # ano em curso entra mesmo com 1 mês
 fig = go.Figure()
 for ano, g in mensal.sort_values(["ano", "mes"]).groupby("ano"):
     cor, traco = CINZAS_ANOS.get(ano, (CORES_ANOS.get(ano, "#9085e9"), "solid"))
     nome = f"{ano} (parcial, até {MESES[g['mes'].max() - 1].lower()})" if ano == ano_atual and len(g) < 12 else str(ano)
+    if g["estimado"].any():  # dotted line under the real one: shows through only where months are estimated
+        fig.add_trace(go.Scatter(
+            x=[MESES[m - 1] for m in g["mes"]], y=g["preco"], mode="lines+markers", showlegend=False,
+            line=dict(color=cor, width=2, dash="dot"), marker=dict(size=8, symbol="circle-open", color=cor),
+            hovertemplate=f"{ano} estimado: R$ %{{y:.2f}}<extra></extra>",
+        ))
+        nome += " — pontilhado = estimado"
+        g = g[~g["estimado"]]
     fig.add_trace(go.Scatter(
         x=[MESES[m - 1] for m in g["mes"]], y=g["preco"], name=nome, mode="lines+markers",
         line=dict(color=cor, width=2.5, dash=traco),
@@ -263,9 +332,21 @@ if len(antigo):
         x=pd.to_datetime(dict(year=antigo["ano"], month=antigo["mes"], day=1)), y=antigo["preco"],
         name="Média mensal (fonte mais antiga)", mode="lines+markers", line=dict(color="#c98500", width=2),
         marker=dict(size=5), hovertemplate="Mês: R$ %{y:.2f}<extra></extra>"))
+depois = completo[completo["periodo"] > serie.index.max().to_period("M")]
+if len(depois):
+    x = [serie.index.max()] + list(depois["periodo"].dt.to_timestamp() + pd.Timedelta(days=14))
+    fig2.add_trace(go.Scatter(
+        x=x, y=[media.iloc[-1]] + list(depois["preco"]), name="Média mensal depois dos dados diários (pontilhado = estimado)",
+        mode="lines+markers", line=dict(color="#3987e5", width=2, dash="dot"), marker=dict(size=7, symbol="circle-open"),
+        hovertemplate="Mês: R$ %{y:.2f}<extra></extra>"))
 st.plotly_chart(estilo(fig2, f"R$ por {unidade}"), width="stretch")
 if len(antigo):
     st.caption(f"Pontos diários a partir de {inicio_diario:%m/%Y}. Antes disso, a média mensal de {fonte_anos}.")
+NOTA_EST = ("Pontilhado = estimativa: os preços diários da Conab param em {fim}. Depois disso, cada mês vem de outra fonte "
+            "do mesmo mercado (CeasaMinas ou boletins da Ceagesp) ajustada ao nível da Conab, ou, sem ela, acompanha a "
+            "variação de Belo Horizonte/São Paulo na proporção mediana dos últimos 12 meses. Não é preço registrado.")
+if len(depois):
+    st.caption(NOTA_EST.format(fim=f"{serie.index.max():%d/%m/%Y}"))
 
 # ---------- Gráfico 3: comparação entre Ceasas ----------
 st.subheader("🏙️ Comparação entre Ceasas")
@@ -305,6 +386,7 @@ if escolhidas:
     comp = comp.groupby(["ceasa", "mes_ref"], as_index=False)["preco"].mean()
     fig3 = go.Figure()
     extra = iter(EXTRAS)
+    fim_comp = None  # set when any market gets estimated months
     for nome in escolhidas:
         g = comp[comp["ceasa"] == nome]
         cor = CORES_FIXAS.get(nome) or next(extra)
@@ -313,8 +395,19 @@ if escolhidas:
             line=dict(color=cor, width=2.5), marker=dict(size=7, line=dict(color=FUNDO, width=2)),
             hovertemplate=f"{nome.title()}: R$ %{{y:.2f}}<extra></extra>",
         ))
+        c = mensal_completo(produto, nome, un_principal)
+        c = c[c["periodo"].dt.to_timestamp() >= g["mes_ref"].max()] if len(g) else c.iloc[:0]
+        if len(c) > 1:  # starts at the last real month so the dotted line joins the solid one
+            fig3.add_trace(go.Scatter(
+                x=c["periodo"].dt.to_timestamp(), y=c["preco"], mode="lines+markers", showlegend=False,
+                line=dict(color=cor, width=2, dash="dot"), marker=dict(size=7, symbol="circle-open", color=cor),
+                hovertemplate=f"{nome.title()} (estimado): R$ %{{y:.2f}}<extra></extra>",
+            ))
+            fim_comp = do_produto["data"].max()
     un_txt = UNIDADES.get(un_principal, un_principal.lower())
     st.plotly_chart(estilo(fig3, f"R$ por {un_txt}"), width="stretch")
+    if fim_comp is not None:
+        st.caption(NOTA_EST.format(fim=f"{fim_comp:%d/%m/%Y}"))
 
     resumo = (do_produto[do_produto["ceasa"].isin(escolhidas)]
               .assign(ano=lambda d: d["data"].dt.year)
