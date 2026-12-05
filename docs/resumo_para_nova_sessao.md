@@ -45,14 +45,16 @@ Leia este arquivo e `C:\harness\CLAUDE.md` antes de começar. O histórico compl
 - O IPCA por produto foi coletado, mas ainda não entrou em nenhuma prova.
 - **LSPA:** alho, cebola e "café total" param em 2017; não tem cenoura. Cada valor é a estimativa da safra do ano inteiro.
 
-## Fontes testadas em 15/11/2026 e ainda NÃO ligadas
-- **IPH CeasaMinas-UFV** (dee.ufv.br, PDF mensal em texto, 58 produtos em R$/kg, desde dez/2024) e **Ceasa-RJ semanal** (rj.gov.br/ceasa, PDF em texto, 10 produtos): legíveis, falta o coletor.
+## IPH and Ceasa-RJ (connected 2026-12-05, both in rotina_diaria.bat)
+- **IPH CeasaMinas-UFV** (`coleta/iph.py`): monthly bulletins 06/2025+ -> `fatores_mensal` (IPH_* % per month) and `precos_mensal` (ceasa `CEASAMINAS - CONTAGEM (IPH)`, end-of-month R$/kg, 58 products). Bulletins with <=20 values read are retried.
+- **Ceasa-RJ daily bulletin** (`coleta/ceasa_rj.py`): PDFs since 01/2025 -> table `ceasa_rj`; monthly median goes to `precos_mensal` only for products within 10% of Conab (see `dados/ceasa_rj_validacao.csv`).
+- **Model** (`modelo.emendar`): Conab daily ends 01/2026; each Conab series is continued with CeasaMinas monthly (BH) and validated Ceasa-RJ months (RJ), rescaled by the median ratio over 6+ common months (also converts R$/kg to dz/un). All 29 HF crops now reach 11/2026 or 12/2026. Carrot/garlic/onion still use the producer spreadsheet path (gain 11/2026 via the BH splice).
 - **Descartadas ou travadas:** dw.ceasa.gov.br (o usuário abriu e não achou nada útil); Hortifruti Brasil (erro 403 para programa); frete (sem série oficial gratuita); CeasaMinas oferta por município (pede senha); boletins Conab jan–mai/2026 (mais de 10 MB, não lidos).
 
 ## Lacunas conhecidas (por onde começar)
 - **Conab diário a partir de 2026:** existe só pela consulta "zona cinza" da agrobr (`preco_atacado`, com senha embutida, só o dia atual). O usuário preferiu fontes oficiais.
 - **Boletins Conab de jan–mai/2026 e mais antigos:** outro formato, às vezes tabela em imagem. Não foram lidos.
-- **Modelo:** ainda não usa a CeasaMinas, a Ceagesp de 2026 nem o boletim. A apresentação de 4 meses (+R$ 50,5 mil/ha, cenoura) depende dos números atuais.
+- **Model:** uses Conab daily + Ceagesp 2026 bulletins + CeasaMinas/Ceasa-RJ splice (since 2026-12-05); the Conab monthly bulletin and IPH are not in the model. The 4-month presentation (+R$ 50.5k/ha, carrot) was made before the splice: re-check it.
 - **Sem dados de oferta e volume recentes:** quantidade que entra nas Ceasas em 2026, área plantada e intenção de plantio.
 - **Sem fatores de mercado:** índices de clima global (El Niño / La Niña), câmbio e diesel ligados ao HF, IPCA de alimentos, importação de alho e cebola (Comex).
 - **Fontes candidatas citadas, mas não testadas:**

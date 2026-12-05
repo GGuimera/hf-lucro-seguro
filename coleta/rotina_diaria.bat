@@ -6,6 +6,8 @@ cd /d "%~dp0.."
 ".venv\Scripts\python.exe" coleta\ceagesp.py
 ".venv\Scripts\python.exe" coleta\ceasaminas.py
 ".venv\Scripts\python.exe" coleta\boletim_conab.py
+".venv\Scripts\python.exe" coleta\iph.py
+".venv\Scripts\python.exe" coleta\ceasa_rj.py
 ".venv\Scripts\python.exe" coleta\commodities.py
 ".venv\Scripts\python.exe" coleta\fatores_mercado.py
 ".venv\Scripts\python.exe" coleta\clima.py

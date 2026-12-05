@@ -130,6 +130,9 @@ def carregar():
             br = pd.concat([br, bol], ignore_index=True)
         tem = con.execute("SELECT name FROM sqlite_master WHERE name='planilha_bh'").fetchone()
         pl = pd.read_sql("SELECT * FROM planilha_bh", con) if tem else pd.DataFrame()
+        tem = con.execute("SELECT name FROM sqlite_master WHERE name='precos_mensal'").fetchone()
+        novos = (pd.read_sql("SELECT produto, ceasa, mes, preco FROM precos_mensal "
+                             "WHERE fonte LIKE 'CeasaMinas%' OR fonte LIKE 'Ceasa-RJ%'", con) if tem else pd.DataFrame())
     if len(pl) and "ceasa" not in pl.columns:
         pl["ceasa"] = "CEASAMINAS - BELO HORIZONTE"
     todas = pd.concat([todas, br], ignore_index=True)
@@ -137,6 +140,8 @@ def carregar():
     todas["ano"], todas["mes"] = todas["data"].dt.year, todas["data"].dt.month
     todas["periodo"] = todas["data"].dt.to_period("M")
     mensal = todas.groupby(["ceasa", "produto", "unidade", "periodo"], as_index=False)["preco"].median()
+    if len(novos):
+        mensal = emendar(mensal, novos.assign(periodo=pd.PeriodIndex(novos["mes"], freq="M")))
     df = todas[todas["uf"].isin(["MG", "RJ", "SP", "BR"])].drop(columns="periodo").reset_index(drop=True)
     cult = pd.read_csv(CULTURAS, sep=";", dtype=str)
     for col in ("ciclo_verao", "ciclo_inverno", "janela_verao", "janela_inverno"):
@@ -144,6 +149,26 @@ def carregar():
     custos = pd.read_csv(CUSTOS, sep=";") if CUSTOS.exists() else pd.DataFrame()
     perdas = pd.read_csv(PERDAS, sep=";") if PERDAS.exists() else pd.DataFrame()
     return df, mensal, cult, pl, custos, perdas
+
+
+def emendar(mensal, novos):
+    """Continue each Conab R$/kg series after its last month with a newer monthly source of the same Ceasa
+    (CeasaMinas, Ceasa-RJ), rescaled to Conab's level by the median ratio over 6+ months both have.
+    The ratio also converts R$/kg to Conab's unit (lettuce per dozen, cauliflower per unit)."""
+    partes = [mensal]
+    for (prod, ce), g in novos.groupby(["produto", "ceasa"]):
+        base = mensal[(mensal["produto"] == prod) & (mensal["ceasa"] == ce)]
+        if base.empty:
+            continue
+        un = base["unidade"].mode().iloc[0]
+        base, s = base[base["unidade"] == un].set_index("periodo")["preco"], g.set_index("periodo")["preco"]
+        comum = base.index.intersection(s.index)
+        if len(comum) < 6:
+            continue
+        depois = s[s.index > base.index.max()] * float((base[comum] / s[comum]).median())
+        partes.append(pd.DataFrame({"ceasa": ce, "produto": prod, "unidade": un,
+                                    "periodo": depois.index, "preco": depois.values}))
+    return pd.concat(partes, ignore_index=True)
 
 
 # ----------------------------------------------------------------- séries
@@ -221,6 +246,7 @@ def modelo_produto(_mensal, _pl, produto):
                 if s.notna().sum() >= MIN_MESES_SERIE:
                     series[ce] = s
         org = "Conab + boletins Ceagesp" if CEAGESP_BOL in series else "Conab"
+        org += " + CeasaMinas mensal" if "CEASAMINAS - BELO HORIZONTE" in series else ""  # spliced in by emendar()
         fonte = f"Índice combinado de {len(series)} Ceasas ({org}, {_anos_txt(series)})"
     if not series:
         return None

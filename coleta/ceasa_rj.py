@@ -8,7 +8,7 @@ comum e diferença de até 10%. A comparação fica em dados\\ceasa_rj_validacao
 
 Só lê o formato novo do boletim (em uso pelo menos desde 12/2024). Lê só os boletins ainda não lidos.
 Como usar (dentro da pasta do projeto):
-    .venv\\Scripts\\python.exe coleta\\ceasa_rj.py            (do mês do último boletim lido em diante)
+    .venv\\Scripts\\python.exe coleta\\ceasa_rj.py            (since 2025-01, up to 60 unread bulletins per run)
     .venv\\Scripts\\python.exe coleta\\ceasa_rj.py 2025-01    (desde o mês informado)
 """
 import io
@@ -32,6 +32,7 @@ INICIO = "2025-01"
 CEASA = "CEASA/RJ - RIO DE JANEIRO"
 FONTE = "Ceasa-RJ — boletim diário (preço mais comum, mediana do mês, R$/kg)"
 PAUSA = 0.5
+POR_VEZ = 60  # bulletins per run
 LINHA = re.compile(r"^(.+?)\s+(?:S/C|-?[\d.]+,\d+%?)\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})$")
 PESO = re.compile(r"(?:(\d+(?:,\d+)?)\s*)?kg\b", re.I)
 # produto do sistema -> começo da descrição no boletim (sem acento, maiúsculas): um tipo representativo de cada
@@ -112,7 +113,8 @@ def boletins(desde):
 def coletar(con, desde):
     lidos = {r[0] for r in con.execute("SELECT url FROM boletim_conab_lidos")}
     novos = [u for u in boletins(desde) if u not in lidos]
-    registrar(f"Ceasa-RJ: {len(novos)} boletins novos desde {desde}")
+    registrar(f"Ceasa-RJ: {len(novos)} boletins novos desde {desde}; lendo até {POR_VEZ}")
+    novos = novos[:POR_VEZ]  # shortcut: the backlog fills over a few days, so the daily routine never stalls on a slow site
     total = 0
     for i, u in enumerate(novos, 1):
         arq = urllib.parse.unquote(u).rsplit("/", 1)[-1]
@@ -172,8 +174,7 @@ def main():
         con.execute("CREATE TABLE IF NOT EXISTS precos_mensal (produto TEXT, ceasa TEXT, mes TEXT, preco REAL, unidade TEXT, fonte TEXT)")
         con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_pm ON precos_mensal (fonte, ceasa, produto, mes)")
         con.execute("CREATE TABLE IF NOT EXISTS boletim_conab_lidos (url TEXT PRIMARY KEY, linhas INTEGER, lido_em TEXT)")
-        ult = con.execute("SELECT MAX(data) FROM ceasa_rj").fetchone()[0]
-        coletar(con, sys.argv[1] if len(sys.argv) > 1 else (ult[:7] if ult else INICIO))
+        coletar(con, sys.argv[1] if len(sys.argv) > 1 else INICIO)  # read bulletins are skipped, so gaps keep filling
         mensal(con)
     finally:
         con.close()

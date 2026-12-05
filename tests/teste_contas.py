@@ -28,6 +28,15 @@ assert M.resumo_teste(pd.Series([5.0, -4, 6], index=[1, 2, 3]))["veredito"].star
 
 print("ok: teste justo não olha o próprio ano; veredito correto")
 
+# Splice: newer source at half of Conab's level continues Conab after its last month, rescaled x2; short overlap is skipped.
+per = pd.period_range("2025-01", "2025-08", freq="M")
+conab = pd.DataFrame({"ceasa": "X", "produto": "P", "unidade": "KG", "periodo": per[:6], "preco": 10.0})
+novo = pd.DataFrame({"ceasa": "X", "produto": "P", "periodo": per, "preco": 5.0})
+e = M.emendar(conab, novo)
+assert list(e["preco"]) == [10.0] * 8 and e["periodo"].max() == per[-1], e
+assert len(M.emendar(conab, novo.iloc[1:])) == 6  # only 5 months in common -> not spliced
+print("ok: newer monthly sources continue the Conab series at Conab's level")
+
 # Fatores de mercado: toda série usada na prova tem de existir no banco (ex.: o IBGE parou o "café total" em 2017).
 import fatores_calc as F  # noqa: E402
 
