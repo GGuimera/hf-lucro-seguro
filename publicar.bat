@@ -8,6 +8,9 @@ rem dados\*.csv = tabelas do sistema (culturas, custos, eventos, polos, relevo, 
 rem A planilha propria fica em dados\planilhas e NAO entra.
 git add online dados\*.csv
 git commit -m "Atualiza dados do painel online"
+rem Bring in commits made on GitHub first; otherwise the push is rejected.
+git pull --rebase --autostash -q
+if errorlevel 1 (git rebase --abort & goto erro)
 git push
 if errorlevel 1 goto erro
 echo.

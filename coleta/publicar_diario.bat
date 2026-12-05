@@ -7,5 +7,8 @@ if errorlevel 1 exit /b 1
 git add online dados\*.csv
 git diff --cached --quiet && exit /b 0
 git commit -m "Atualiza dados do painel online"
+rem Bring in commits made on GitHub first; otherwise every push is rejected (happened 2026-11-23 to 12-05).
+git pull --rebase --autostash -q
+if errorlevel 1 (git rebase --abort & exit /b 1)
 git push
 exit /b %errorlevel%
