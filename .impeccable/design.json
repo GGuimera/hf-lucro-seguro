@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T15:40:00-03:00",
+  "title": "Design System: Preço Seguro",
+  "extensions": {
+    "colorMeta": {
+      "tinta": { "role": "primary", "displayName": "Print ink" },
+      "campo": { "role": "primary", "displayName": "Field green ground" },
+      "laranja": { "role": "secondary", "displayName": "Price orange" },
+      "verde": { "role": "secondary", "displayName": "Planting green" },
+      "papel": { "role": "neutral", "displayName": "Packet paper" },
+      "agora": { "role": "accent", "displayName": "Now yellow (current month only)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Packet print", "purpose": "Crop names, headings, prices, buttons." },
+      "body": { "displayName": "Reading", "purpose": "All running text, labels, forms." }
+    },
+    "shadows": [{ "name": "sombra", "value": "0 14px 32px -14px rgb(5 30 15 / 0.55), 0 2px 6px rgb(5 30 15 / 0.18)", "purpose": "Paper sheets on the green ground." }],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All entries and state changes." },
+      { "name": "imprimir", "value": "260ms, 40ms stagger, opacity .2 + scale 1.015 + blur 2px", "purpose": "Packet re-print on crop switch." },
+      { "name": "carimbo", "value": "180ms at 240ms, scale 1.08 to 1", "purpose": "Current-month stamp." }
+    ],
+    "breakpoints": [{ "name": "calendario-12", "value": "560px" }, { "name": "duas-colunas", "value": "1000px" }]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Main action on paper.",
+      "html": "<button class=\"ds-botao\">Criar conta grátis</button>",
+      "css": ".ds-botao{min-height:56px;padding:0 24px;border:0;border-radius:6px;background:var(--tinta,#13201a);color:var(--papel,#fcfdfb);font:800 1.5rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase;cursor:pointer}.ds-botao:hover{background:var(--tinta-forte,#07110b)}.ds-botao:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}.ds-botao:active{transform:translateY(1px)}" },
+    { "name": "Crop chip", "kind": "chip", "refersTo": "chip", "description": "Crop picker on the packet.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Cenoura</button><button class=\"ds-chip\">Tomate</button>",
+      "css": ".ds-chip{min-height:44px;padding:0 16px;border:2px solid #13201a;border-radius:999px;background:#fcfdfb;font:700 1rem 'Atkinson Hyperlegible',sans-serif;cursor:pointer;margin-right:8px}.ds-chip[aria-pressed=true]{background:#13201a;color:#fcfdfb}.ds-chip:hover{background:#eef4ef}.ds-chip:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}" },
+    { "name": "Calendar cell", "kind": "custom", "description": "One month of the 12-cell band: price level fill, planting stripe, now ring.",
+      "html": "<div class=\"ds-mes ds-alto\">Jan<i></i></div><div class=\"ds-mes ds-hoje\">Dez<i></i></div>",
+      "css": ".ds-mes{position:relative;display:inline-grid;place-items:center;width:52px;aspect-ratio:1;border:2px solid #13201a;border-radius:4px;margin:6px;font:800 1.15rem 'Barlow Condensed',sans-serif;background:#fcfdfb}.ds-mes i{position:absolute;left:3px;right:3px;bottom:3px;height:6px;border-radius:2px;background:#1e7a3c}.ds-alto{background:#f28c28}.ds-hoje{outline:5px solid #ffd23f;outline-offset:1px}" },
+    { "name": "Input", "kind": "input", "refersTo": "input", "description": "Form field.",
+      "html": "<label class=\"ds-rot\">E-mail<input class=\"ds-input\" type=\"email\"></label>",
+      "css": ".ds-rot{display:grid;gap:4px;font:700 1rem 'Atkinson Hyperlegible',sans-serif}.ds-input{min-height:52px;padding:0 12px;border:2px solid #13201a;border-radius:6px;background:#fcfdfb;font:400 1.125rem 'Atkinson Hyperlegible',sans-serif}.ds-input:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}" }
+  ],
+  "narrative": {
+    "northStar": "The Seed Packet",
+    "overview": "Every crop is a seed packet: name, price verdict and the 12-month plant/sell band farmers already read. White packet paper on field green; ink print; yellow only for now.",
+    "keyCharacteristics": ["Serrated packet edge", "Calendar band as signature", "Real prices with month and source", "Outdoor legibility"],
+    "rules": [{ "name": "The Now Rule", "body": "Yellow marks only the current month and the daily update.", "section": "colors" }],
+    "dos": ["Print month and market beside every price", "Leave missing months empty"],
+    "donts": ["No yellow except now", "No eyebrows, middle-dot meta, emoji icons", "No text over illustration"]
+  }
+}

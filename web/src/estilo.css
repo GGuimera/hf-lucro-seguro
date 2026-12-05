@@ -1,0 +1,106 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · tokens + base */
+/* critique: packet paper on field green; ink and one 'now' yellow; nothing decorative */
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap;
+  src: url("/fonts/barlow-condensed-600-latin.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap;
+  src: url("/fonts/barlow-condensed-800-latin.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2"); }
+
+:root {
+  --papel: #fcfdfb;          /* packet paper, tinted toward the field green */
+  --papel-2: #eef4ef;        /* back of packet, quiet fields */
+  --tinta: #13201a;          /* print ink */
+  --tinta-forte: #07110b;    /* pressed/hover ink */
+  --tinta-2: #3b4a42;        /* secondary text, 9:1 on paper */
+  --linha: #c5d2c9;          /* hairline rules */
+  --campo: #17663a;          /* page ground: field green */
+  --campo-escuro: #0f4a29;
+  --verde: #1e7a3c;          /* plantar */
+  --verde-claro: #cfe9d6;
+  --laranja: #f28c28;        /* preço alto / vender */
+  --laranja-meio: #f8bd84;
+  --laranja-claro: #fde6cf;
+  --vermelho: #c62e25;       /* alerta */
+  --azul: #2b6fb0;           /* clima */
+  --serie-1: #d0650f;        /* chart: current 12 months (validated with --serie-2) */
+  --serie-2: #2b6fb0;        /* chart: previous 12 months, dashed */
+  --agora: #ffd23f;          /* reserved: the current month, nothing else */
+
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --raio: 6px;
+  --sombra: 0 14px 32px -14px rgb(5 30 15 / 0.55), 0 2px 6px rgb(5 30 15 / 0.18);
+  --agora-halo: rgb(255 210 63 / 0.8);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; background: var(--campo); color: var(--papel);
+  font: 400 1.125rem/1.5 var(--f-texto); font-variant-numeric: tabular-nums; overflow-x: clip;
+}
+::selection { background: var(--agora); color: var(--tinta); }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; border-radius: 2px; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; line-height: 0.95; letter-spacing: -0.01em; margin: 0; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+p { margin: 0; }
+
+/* ---------- top bar ---------- */
+.barra { display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  padding: var(--s4) var(--s4); color: var(--papel); max-width: 1240px; margin: 0 auto; }
+.marca { font: 800 1.75rem/1 var(--f-display); text-decoration: none; letter-spacing: 0; display: flex; align-items: center; gap: var(--s2); }
+.marca svg { width: 30px; height: 30px; }
+.barra nav { display: flex; gap: var(--s4); align-items: center; }
+.barra nav a { font-weight: 700; text-decoration: none; padding: var(--s2) 0; }
+.barra nav a:hover { text-decoration: underline; }
+
+/* ---------- buttons ---------- */
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 56px; padding: 0 var(--s5); border: 0; border-radius: var(--raio);
+  font: 800 1.5rem/1 var(--f-display); letter-spacing: 0.01em; text-transform: uppercase; text-decoration: none;
+  background: var(--tinta); color: var(--papel); cursor: pointer;
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease); }
+.botao:hover { background: var(--tinta-forte); }
+.botao:active { transform: translateY(1px); }
+.botao[disabled] { opacity: 0.55; cursor: not-allowed; }
+.botao.claro { background: var(--papel); color: var(--tinta); }
+.botao.claro:hover { background: var(--verde-claro); }
+.botao.largo { width: 100%; }
+.botao.borda { border: 2px solid var(--tinta); }
+.link-botao { background: none; border: 0; padding: var(--s2) 0; min-height: 44px; font-weight: 700; text-decoration: underline;
+  text-underline-offset: 0.18em; text-decoration-thickness: 2px; cursor: pointer; justify-self: start; }
+.link-botao[disabled] { opacity: 0.55; cursor: not-allowed; }
+.acoes-planos { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.folha h2 { font-size: 1.9rem; text-transform: uppercase; }
+.texto { max-width: 70ch; }
+.texto p { max-width: 65ch; }
+
+/* ---------- form fields ---------- */
+.campo-form { display: grid; gap: var(--s1); }
+.campo-form label, .rotulo { font-weight: 700; }
+.campo-form input, .campo-form select, .seletor {
+  min-height: 52px; padding: 0 var(--s3); border: 2px solid var(--tinta); border-radius: var(--raio);
+  background: var(--papel); }
+.campo-form input::placeholder { color: var(--tinta-2); }
+.campo-form small { color: var(--tinta-2); }
+.erro { color: var(--vermelho); font-weight: 700; }
+
+/* ---------- layout ---------- */
+.pagina { max-width: 1240px; margin: 0 auto; padding: 0 var(--s4) var(--s8); }
+.folha { color: var(--tinta); background: var(--papel); border-radius: var(--raio); box-shadow: var(--sombra); padding: var(--s5); }
+.folha h1 { font-size: clamp(2.5rem, 8vw, 3.75rem); text-transform: uppercase; }
+.pilha { display: grid; gap: var(--s4); }
+.rodape { color: var(--verde-claro); max-width: 1240px; margin: 0 auto; padding: var(--s6) var(--s4); font-size: 1rem; }
+.rodape a { color: var(--papel); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

@@ -1,0 +1,81 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · the packet */
+/* critique: one packet per crop; the calendar is the signature; only the current month is yellow */
+.pacote {
+  position: relative; color: var(--tinta); background: var(--papel); border-radius: 0 0 var(--raio) var(--raio);
+  box-shadow: var(--sombra); padding: var(--s5) var(--s4) var(--s5); margin-top: var(--s4);
+}
+.pacote::before { /* serrated cut edge of the packet */
+  content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 13px; background: var(--papel);
+  -webkit-mask: conic-gradient(from -45deg at bottom, transparent, var(--tinta) 1deg 89deg, transparent 90deg) 50% / 16px 100%;
+          mask: conic-gradient(from -45deg at bottom, transparent, var(--tinta) 1deg 89deg, transparent 90deg) 50% / 16px 100%;
+}
+
+.pacote-chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+.chip {
+  min-height: 44px; padding: 0 var(--s4); border: 2px solid var(--tinta); border-radius: 999px;
+  background: var(--papel); font-weight: 700; cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.chip:hover { background: var(--papel-2); }
+.chip:active { background: var(--verde-claro); }
+.chip:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.chip[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.chip-select { appearance: none; padding-right: var(--s5);
+  background: var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2313201a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center; }
+
+/* Re-print on crop switch (genjutsu thesis): parts press in top to bottom, 260ms each, 40ms apart, all done by 420ms;
+   the current month stamps last. The block remounts per crop (key), so this replays on every switch. */
+.pacote-impressao > * { animation: imprimir 260ms var(--ease) both; }
+.pacote-impressao > :nth-child(2) { animation-delay: 40ms; }
+.pacote-impressao > :nth-child(3) { animation-delay: 80ms; }
+.pacote-impressao > :nth-child(4) { animation-delay: 120ms; }
+.pacote-impressao > :nth-child(n+5) { animation-delay: 160ms; }
+@keyframes imprimir { from { opacity: 0.2; transform: scale(1.015); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.pacote-impressao .mes-hoje { animation: carimbo 180ms var(--ease) 240ms both; }
+@keyframes carimbo { from { transform: scale(1.08); } to { transform: none; } }
+
+.pacote-frente { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--s3);
+  border-bottom: 3px solid var(--tinta); padding-bottom: var(--s3); }
+.pacote-frente h1 { text-wrap: balance; font-size: clamp(3.25rem, 14vw, 6rem); text-transform: uppercase; overflow-wrap: anywhere; }
+.pacote-desenho { width: clamp(84px, 24vw, 150px); height: auto; }
+
+.veredito { display: grid; gap: var(--s1); margin: var(--s4) 0; padding: var(--s3) var(--s4); border: 3px solid var(--tinta); border-radius: var(--raio); }
+.veredito strong { font: 800 clamp(1.6rem, 6vw, 2.1rem)/1 var(--f-display); text-transform: uppercase; }
+.veredito-alto { background: var(--laranja); }
+.veredito-normal { background: var(--laranja-claro); }
+.veredito-baixo { background: var(--papel-2); }
+
+.ficha { margin: 0 0 var(--s5); display: grid; }
+.ficha > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--s3); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--linha); }
+@media (max-width: 480px) { .ficha > .ficha-escolha { grid-template-columns: 1fr; gap: var(--s1); } }
+.ficha dt { font-weight: 700; color: var(--tinta-2); }
+.ficha dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
+.ficha dd > span { color: var(--tinta-2); }
+.ficha .seletor { width: 100%; min-height: 44px; }
+.ficha-preco { font: 800 2.25rem/1 var(--f-display); }
+.ficha-preco small { font-size: 1.1rem; font-weight: 600; }
+.antigo { color: var(--vermelho) !important; font-weight: 700; }
+
+/* 12 locked square cells: 6x2 on phones, 12 across from 560px */
+.calendario { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s2); }
+@media (min-width: 560px) { .calendario { grid-template-columns: repeat(12, 1fr); } }
+.mes { position: relative; aspect-ratio: 1; border: 2px solid var(--tinta); border-radius: 4px;
+  display: grid; place-items: center; overflow: visible; }
+.mes-nome { font: 800 1.15rem/1 var(--f-display); text-transform: capitalize; }
+.mes-alto { background: var(--laranja); }
+.mes-normal { background: var(--laranja-claro); }
+.mes-baixo { background: var(--papel); }
+.mes-vazio { background: repeating-linear-gradient(45deg, var(--papel) 0 5px, var(--papel-2) 5px 10px); }
+.mes-plantio { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 6px; border-radius: 2px; background: var(--verde); }
+.mes-hoje { outline: 5px solid var(--agora); outline-offset: 1px; z-index: 1; }
+.hoje { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); padding: 0 var(--s1); border-radius: 3px;
+  background: var(--agora); font: 800 0.85rem/1.2 var(--f-display); white-space: nowrap; }
+
+.legenda { list-style: none; margin: var(--s3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 0.95rem; color: var(--tinta-2); }
+.legenda li { display: flex; align-items: center; gap: var(--s2); }
+.sw { width: 16px; height: 16px; border: 2px solid var(--tinta); border-radius: 3px; display: inline-block; }
+.sw-alto { background: var(--laranja); } .sw-normal { background: var(--laranja-claro); } .sw-baixo { background: var(--papel); }
+.sw-plantio { background: var(--verde); border-color: var(--verde); height: 8px; }
+.pacote-fonte { margin-top: var(--s4); font-size: 0.95rem; color: var(--tinta-2); max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .pacote-impressao > *, .pacote-impressao .mes-hoje { animation: none; } .chip { transition: none; } }
+.grafico-espera { min-height: 330px; margin-top: var(--s5); border-top: 3px solid var(--tinta); }

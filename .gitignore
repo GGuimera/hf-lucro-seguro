@@ -20,3 +20,12 @@ dados/planilhas/*
 
 # Cópias de segurança manuais (o Git já guarda as versões)
 backup/
+
+# New website (web/): dependencies and build output are recreated by npm
+web/node_modules/
+web/dist/
+# Impeccable design tool working files (decision pages, screenshots)
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/
+web/*.tsbuildinfo

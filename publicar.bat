@@ -4,9 +4,11 @@ rem O Streamlit Cloud percebe a mudanca e atualiza o site sozinho em 1 a 3 minut
 cd /d "%~dp0"
 ".venv\Scripts\python.exe" coleta\exportar_online.py
 if errorlevel 1 goto erro
+".venv\Scripts\python.exe" coleta\exportar_web.py
+if errorlevel 1 goto erro
 rem dados\*.csv = tabelas do sistema (culturas, custos, eventos, polos, relevo, noticias de clima...).
 rem A planilha propria fica em dados\planilhas e NAO entra.
-git add online dados\*.csv
+git add online dados\*.csv web\public\dados
 git commit -m "Atualiza dados do painel online"
 rem Bring in commits made on GitHub first; otherwise the push is rejected.
 git pull --rebase --autostash -q
