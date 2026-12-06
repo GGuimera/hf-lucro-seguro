@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import { Barra } from "../componentes/Barra";
-import { supabase, useConta, type Perfil, type Plano } from "../conta";
+import { useConta, type Perfil, type Plano } from "../conta";
 import { PLANOS } from "../planos";
 import "./formulario.css";
 
@@ -9,22 +9,22 @@ const em30dias = () => new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 
 const nomePlano = (id: Plano) => PLANOS.find((p) => p.id === id)!.nome;
 
 export default function Admin() {
-  const { pronto, admin } = useConta();
+  const { pronto, admin, api } = useConta();
   const [perfis, setPerfis] = useState<Perfil[] | null>(null);
   const [erro, setErro] = useState("");
   const [so, setSo] = useState(true);
 
   async function carregar() {
-    const { data, error } = await supabase!.from("perfis").select("*").order("criado_em", { ascending: false });
-    if (error) setErro("Não deu para ler as contas."); else setPerfis(data as Perfil[]);
+    const r = await api!.listar();
+    if (r.erro) setErro(r.erro); else setPerfis(r.dados!);
   }
   useEffect(() => { if (admin) void carregar(); }, [admin]);
   if (pronto && !admin) return <Navigate to="/conta" replace />;
 
   async function ativar(p: Perfil, plano: Plano) {
     setErro("");
-    const { error } = await supabase!.rpc("ativar_plano", { uid: p.id, plano, ate: em30dias() });
-    if (error) setErro(`Não deu para ativar ${p.nome}: ${error.message}`); else await carregar();
+    const r = await api!.ativar(p.id, plano, em30dias());
+    if (r.erro) setErro(`Não deu para ativar ${p.nome}: ${r.erro}`); else await carregar();
   }
 
   const lista = (perfis ?? []).filter((p) => !so || p.plano_pedido !== p.plano_ativo);

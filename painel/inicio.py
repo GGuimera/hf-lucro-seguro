@@ -3,6 +3,7 @@
 Como abrir (dentro da pasta do projeto):
     .venv\\Scripts\\streamlit.exe run painel\\inicio.py
 """
+import os
 import sys
 from pathlib import Path
 
@@ -29,9 +30,19 @@ CATEGORIAS = {  # mais simples primeiro, dentro de cada categoria
 }
 PUBLICAS = {"app.py", "noticias.py", "clima.py", "agro.py", "artigos.py"}  # o que o acesso gratuito vê
 
-acesso = membros.logado() or st.session_state.get("gratuito")
+# Pages per plan of the new site (web/src/paginas/Painel.tsx). Analista = everything.
+_PRODUTOR = {"app.py", "clima.py", "noticias.py"}
+_AGRONOMO = _PRODUTOR | {"plantar.py", "confiabilidade.py", "forragem.py", "agro.py", "artigos.py"}
+PLANOS = {"produtor": _PRODUTOR, "agronomo": _AGRONOMO,
+          "analista": {arq for itens in CATEGORIAS.values() for arq, _, _ in itens}}
+# shortcut: in local test mode the plan comes from the link (?plano=); production must verify the Supabase login instead.
+if os.environ.get("PRECO_SEGURO_TESTE") == "1" and st.query_params.get("plano") in PLANOS:
+    st.session_state["plano"] = st.query_params["plano"]
+plano = st.session_state.get("plano")
+
+acesso = membros.logado() or st.session_state.get("gratuito") or plano
 visiveis = {arq for itens in CATEGORIAS.values() for arq, _, _ in itens
-            if acesso and (arq in PUBLICAS or membros.logado())}
+            if acesso and (arq in PLANOS[plano] if plano else (arq in PUBLICAS or membros.logado()))}
 
 if not acesso:  # primeira entrada na sessão: só a landing, sem menu
     pagina = st.navigation([st.Page(pagina_inicial.renderizar, title="Início", icon="🏠", default=True)], position="hidden")

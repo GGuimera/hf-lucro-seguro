@@ -45,17 +45,7 @@ def p100(v, casas=0):
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Rodando a prova em todas as culturas (uns 10 segundos)…")
 def rodar_tudo(_mensal, _pl, chave):
-    lim = pd.read_csv(C.LIMITES, sep=";").set_index("produto")
-    prods = sorted(set(pd.read_csv(C.POLOS_CULT, sep=";")["produto"]))
-    res, info = [], {}
-    for p in prods:
-        r, tp, onde, clima, adj = C.testar(_mensal, _pl, p, lim)
-        info[p] = {"pesos": tp, "onde": onde, "clima": clima, "adj": adj}
-        res.append(r)
-    R = pd.concat(res, ignore_index=True) if res else pd.DataFrame()
-    if len(R):
-        R["q"] = C.benjamini_hochberg(R["p"])
-    return R, info
+    return C.testar_tudo(_mensal, _pl)  # shared with coleta/exportar_web.py
 
 
 _, mensal, cult, pl, _, _ = M.carregar()

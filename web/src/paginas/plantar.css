@@ -1,0 +1,22 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · O que plantar agora page */
+/* critique: inputs on top, one ranked list of crop tags with one big number each, then the season chart and the costs table */
+.plantar .opcoes { display: grid; gap: var(--s3); margin: var(--s4) 0; }
+.ranking { list-style: none; padding: 0; margin: var(--s4) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s4); }
+.cultura { padding: var(--s4); background: var(--papel-2); border: 2px solid var(--tinta); border-radius: var(--raio); display: grid; gap: var(--s3); align-content: start; }
+.cultura-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
+.cultura-topo h2 { font-size: 1.35rem; margin: 0 auto 0 0; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.selo { font-size: 0.9rem; padding: 2px var(--s2); border-radius: var(--raio); background: var(--papel); border: 1px solid var(--tinta-2); }
+.selo.conf-alta { background: var(--verde-claro); }
+.selo.conf-baixa, .selo.fora { background: var(--laranja-claro); }
+.cultura-grande { margin: 0; }
+.cultura-grande b { font-size: 2rem; display: block; line-height: 1.1; }
+.cultura-grande .sobe { color: var(--verde); }
+.cultura-grande .desce { color: var(--vermelho); }
+.cultura-dados { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); }
+.cultura-dados dt { font-size: 0.9rem; color: var(--tinta-2); }
+.cultura-dados dd { margin: 0; font-weight: 700; }
+.cultura-dados .lucro { color: var(--verde); }
+.cultura-dados .prejuizo { color: var(--vermelho); }
+.cultura .consentimento input:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.cultura .consentimento input:active { transform: scale(0.92); }
+.plantar .grafico-tabela { overflow-x: auto; } /* 5-column costs table scrolls inside its box on phones */

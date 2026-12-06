@@ -571,3 +571,35 @@ def pct(v):
 
 def num(v, casas=1):
     return f"{v:.{casas}f}".replace(".", ",")
+
+
+def prova_passado(mod, n_top=3, min_treino=3):
+    """Para cada ano Y: escolhe os n_top meses mais caros usando SÓ os anos antes de Y; mede o ganho real em Y."""
+    razoes = []
+    for nome_s, serie in mod["series"].items():
+        r = serie / _media_movel_12(serie)
+        d = pd.DataFrame({"serie": nome_s, "ano": [p.year for p in r.index], "mes": [p.month for p in r.index],
+                          "r": r.values, "preco": serie.values}).dropna(subset=["preco"])
+        # preço de cada mês ÷ média DA MESMA série naquele ano (só anos completos): assim a troca de Ceasas
+        # que informam no meio do ano não vira "época" falsa
+        cheio = d.groupby("ano")["mes"].transform("nunique") == 12
+        d["rel"] = np.where(cheio, d["preco"] / d.groupby("ano")["preco"].transform("mean"), np.nan)
+        razoes.append(d)
+    tudo = pd.concat(razoes)
+    linhas = []
+    for ano in sorted(tudo["ano"].unique()):
+        treino = tudo[(tudo["ano"] < ano)].dropna(subset=["r"])
+        if treino["ano"].nunique() < min_treino:
+            continue
+        idx = treino.groupby("mes")["r"].median()
+        if len(idx) < 12:
+            continue
+        top = list(idx.sort_values(ascending=False).head(n_top).index)
+        real = tudo[tudo["ano"] == ano].dropna(subset=["rel"]).groupby("mes")["rel"].median()
+        if len(real) < 12:
+            continue
+        linhas.append({"ano": ano, "anos_treino": treino["ano"].nunique(), "previstos": top,
+                       "mais_caros": list(real.sort_values(ascending=False).head(n_top).index),
+                       "ganho": real[top].mean() / real.mean() - 1,
+                       "acertos_top6": len(set(top) & set(real.sort_values(ascending=False).head(6).index))})
+    return pd.DataFrame(linhas)

@@ -1,0 +1,25 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Alertas de clima page */
+/* critique: same sheet and charts as Preços; forecast as median plus model spread, alerts as plain sentences ranked by agreement */
+.clima .secao { margin-top: var(--s6); font-size: 1.9rem; text-transform: uppercase; text-wrap: balance; }
+.precos-escolha.uma { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+.polo-ficha { max-width: 65ch; margin: 0; }
+.chip.estatico { cursor: default; }
+.chip.estatico:hover, .chip.estatico:active { background: inherit; }
+.alertas { list-style: none; margin: var(--s3) 0; padding: 0; display: grid; gap: var(--s2); }
+.alerta { display: grid; gap: 2px; padding: var(--s3) var(--s4); background: var(--papel-2); border-radius: var(--raio); }
+.alerta-topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.alerta-forca { padding: 2px var(--s2); border-radius: 4px; font-size: 0.9rem; font-weight: 700; background: var(--papel); border: 1px solid var(--linha); }
+.alerta.k3 .alerta-forca { background: var(--vermelho); border-color: var(--vermelho); color: var(--papel); }
+.alerta.k2 .alerta-forca { background: var(--laranja); border-color: var(--laranja); color: var(--tinta); }
+.alerta-dia { font: 800 1.15rem/1 var(--f-display); text-transform: uppercase; }
+.alerta-o-que { font-size: 1.05rem; }
+.alerta-detalhe { font-size: 0.95rem; color: var(--tinta-2); }
+.alerta-nenhum { padding: var(--s4); background: var(--verde-claro); border-radius: var(--raio); font-weight: 700; }
+.noticias { list-style: none; margin: var(--s3) 0; padding: 0; display: grid; gap: var(--s3); }
+.noticias li { display: grid; gap: 2px; padding-bottom: var(--s3); border-bottom: 1px solid var(--linha); }
+.noticias a { font-weight: 700; color: var(--tinta); text-underline-offset: 0.18em; min-height: 44px; display: inline-flex; align-items: center; }
+.noticias a:hover { color: var(--campo); }
+.noticias a:active { opacity: 0.8; }
+.noticias a:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.noticias span { font-size: 0.9rem; color: var(--tinta-2); }
+.clima .chip:disabled { background: var(--papel-2); color: var(--tinta-2); border-style: dashed; cursor: progress; }

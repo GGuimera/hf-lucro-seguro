@@ -55,3 +55,51 @@ export function ultimoPreco(s: Serie | undefined, ultimoMes: string) {
 }
 
 export const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// Per-product prices (dados/precos/<slug>.json): daily for MG/RJ/SP/Brasil plus the monthly series of each market.
+export type Mercado = { id: string; nome: string; uf: string;
+  diario: { inicio: string; dias: number[]; precos: (number | null)[] }; mensal: { meses: string[]; precos: (number | null)[] } };
+export type PrecosProduto = { produto: string; nome: string; slug: string; unidade: string; mercados: Mercado[] };
+export type ItemIndice = { slug: string; nome: string; unidade: string };
+
+const cacheProd = new Map<string, Promise<PrecosProduto>>();
+const json = <T,>(arq: string): Promise<T> => fetch(`${import.meta.env.BASE_URL}dados/${arq}`).then((r) => {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+});
+let cacheIndice: Promise<ItemIndice[]> | null = null;
+export const carregarIndice = () => (cacheIndice ??= json<ItemIndice[]>("precos/indice.json"));
+export function carregarProduto(slug: string) {
+  if (!cacheProd.has(slug)) cacheProd.set(slug, json<PrecosProduto>(`precos/${slug}.json`));
+  return cacheProd.get(slug)!;
+}
+
+// Weather (dados/clima/): producing regions, crop alert limits and news; one history + saved forecast file per region.
+export type Polo = { polo: string; nome: string; municipio: string; uf: string; lat: number; lon: number; altitude: number;
+  culturas: { produto: string; nome: string; participacao: number | null }[];
+  noticias: { data: string; titulo: string; fonte: string; url: string; tipo: string; geral: boolean; conferida: boolean }[] };
+export type Limite = { nome: string; geada: number; calor: number; chuva: number; chuva3: number };
+export type Previsao = Record<string, { datas: string[]; tmax: (number | null)[]; tmin: (number | null)[]; chuva: (number | null)[] }>;
+export type HistoricoClima = { inicio: string | null; tmax: (number | null)[]; tmin: (number | null)[]; chuva: (number | null)[];
+  previsao: { coletado_em: string | null; modelos: Previsao } };
+let cachePolos: Promise<{ polos: Polo[]; limites: Record<string, Limite> }> | null = null;
+export const carregarPolos = () => (cachePolos ??= json("clima/polos.json"));
+const cacheClima = new Map<string, Promise<HistoricoClima>>();
+export function carregarClima(arq: string) {
+  if (!cacheClima.has(arq)) cacheClima.set(arq, json<HistoricoClima>(`clima/${arq}.json`));
+  return cacheClima.get(arq)!;
+}
+
+// News events with the measured price change after each one (dados/noticias.json, built by exportar_web.py).
+export type ProdutoEvento = { produto: string; nome: string; efeito: number | null; raridade?: number | null; onde?: string;
+  meses?: string[]; precos?: (number | null)[] };
+export type Evento = { id: string; mes: string; tipo: string; titulo: string; url: string; fonte: string; resumo: string | null;
+  imagem: string | null; produtos: ProdutoEvento[] };
+let cacheEventos: Promise<Evento[]> | null = null;
+export const carregarEventos = () => (cacheEventos ??= json<Evento[]>("noticias.json"));
+
+/** Consecutive months from inicio; null months stay gaps (never interpolated). */
+export const mesesDe = (inicio: string, valores: (number | null)[]) => {
+  const [a, m] = inicio.split("-").map(Number);
+  return valores.map((v, i) => { const d = new Date(Date.UTC(a, m - 1 + i, 15)); return { mes: d.toISOString().slice(0, 7), v }; });
+};

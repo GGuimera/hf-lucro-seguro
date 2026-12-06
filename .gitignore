@@ -29,3 +29,6 @@ web/dist/
 .impeccable/review/
 .impeccable/mocks/
 web/*.tsbuildinfo
+
+# Paid-plan data: generated daily, never committed or published (goes to the private Supabase bucket)
+web/dados-pagos/

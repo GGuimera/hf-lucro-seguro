@@ -27,6 +27,7 @@
   --azul: #2b6fb0;           /* clima */
   --serie-1: #d0650f;        /* chart: current 12 months (validated with --serie-2) */
   --serie-2: #2b6fb0;        /* chart: previous 12 months, dashed */
+  --serie-3: #17663a;        /* chart: farmgate estimate (validated with --serie-1/2, all pairs) */
   --agora: #ffd23f;          /* reserved: the current month, nothing else */
 
   --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -58,7 +59,8 @@ p { margin: 0; }
   padding: var(--s4) var(--s4); color: var(--papel); max-width: 1240px; margin: 0 auto; }
 .marca { font: 800 1.75rem/1 var(--f-display); text-decoration: none; letter-spacing: 0; display: flex; align-items: center; gap: var(--s2); }
 .marca svg { width: 30px; height: 30px; }
-.barra nav { display: flex; gap: var(--s4); align-items: center; }
+.barra { flex-wrap: wrap; }
+.barra nav { display: flex; flex-wrap: wrap; gap: 0 var(--s4); align-items: center; min-width: 0; }
 .barra nav a { font-weight: 700; text-decoration: none; padding: var(--s2) 0; }
 .barra nav a:hover { text-decoration: underline; }
 
@@ -103,4 +105,8 @@ p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+@media (max-width: 560px) {
+  .barra nav { width: 100%; justify-content: space-between; }
+  .barra nav a { min-height: 44px; display: inline-flex; align-items: center; }
 }

@@ -1,0 +1,29 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Preços das Ceasas page */
+/* critique: one paper sheet; selectors, four plain numbers, one slider for every green line, then monthly, daily and market charts */
+.precos .folha { max-width: 920px; margin: var(--s5) auto 0; }
+.precos-tese { max-width: 60ch; color: var(--tinta-2); margin-top: var(--s2); }
+.precos-escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: var(--s4) 0; }
+.precos-escolha label { display: grid; gap: var(--s1); font-weight: 700; }
+.precos-escolha label { min-width: 0; }
+.precos-escolha select { width: 100%; max-width: 100%; text-overflow: ellipsis; min-height: 48px; font: inherit; font-size: 1.05rem; padding: 0 var(--s3); border: 2px solid var(--tinta); border-radius: var(--raio); background: var(--papel); color: var(--tinta); }
+.precos-escolha select:active { border-color: var(--campo); }
+.precos-escolha select:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.precos-espera { min-height: 320px; background: var(--papel-2); border-radius: var(--raio); }
+.numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s4); }
+.numeros div { padding: var(--s3); border-top: 3px solid var(--tinta); }
+.numeros dt { font-weight: 700; color: var(--tinta-2); }
+.numeros dd { margin: var(--s1) 0 0; font: 800 clamp(1.5rem, 5vw, 2rem)/1.05 var(--f-display); overflow-wrap: break-word; }
+.numeros dd.sobe { color: var(--serie-1); }
+.numeros dd.desce { color: var(--serie-2); }
+.numeros span { font-size: 0.9rem; color: var(--tinta-2); }
+@media (max-width: 720px) {
+  .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .precos-escolha { grid-template-columns: minmax(0, 1fr); }
+}
+.bloqueio { padding: var(--s4); background: var(--laranja-claro); border-radius: var(--raio); }
+.bloqueio a { font-weight: 700; color: var(--tinta); text-underline-offset: 0.18em; }
+.bloqueio a:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.bloqueio a:active { opacity: 0.8; }
+.precos:not(.confiabilidade) .secao { margin-top: var(--s6); font-size: 1.9rem; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }

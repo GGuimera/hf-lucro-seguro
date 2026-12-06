@@ -1,0 +1,27 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Artigos científicos page */
+/* critique: filters on top, three plain numbers, topic bars that double as the topic filter, then one list of article tags */
+.artigos-pagina .busca { grid-column: 1 / -1; }
+.artigos-pagina .busca input { width: 100%; min-height: 52px; padding: 0 var(--s3); border: 2px solid var(--tinta); border-radius: var(--raio); font: inherit; background: var(--papel); color: var(--tinta); }
+.artigos-pagina .busca input:focus-visible, .artigos-pagina input[type="range"]:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.artigos-pagina input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--verde); }
+.artigos-pagina input[type="range"]:active { cursor: grabbing; }
+.artigos-pagina .barra-valor { min-width: 3ch; }
+.artigos { list-style: none; padding: 0; margin: var(--s4) 0; display: grid; gap: var(--s4); }
+.artigo { padding: var(--s4); background: var(--papel-2); border: 2px solid var(--tinta); border-radius: var(--raio); display: grid; gap: var(--s2); }
+.artigo-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
+.artigo-topo h2 { font-size: 1.15rem; margin: 0; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.artigo-topo a { color: var(--tinta); text-underline-offset: 0.18em; }
+.artigo-topo a:hover { color: var(--verde); }
+.artigo-topo a:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.artigo-nota { display: grid; justify-items: center; padding: var(--s1) var(--s2); border-radius: var(--raio); background: var(--papel); border: 1px solid var(--tinta-2); font-size: 0.85rem; }
+.artigo-nota b { font-size: 1.3rem; line-height: 1; }
+.artigo-nota.alta { background: var(--verde-claro); }
+.artigo-nota.media { background: var(--laranja-claro); }
+.artigo-meta { margin: 0; color: var(--tinta-2); font-size: 0.95rem; overflow-wrap: break-word; }
+.artigo-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s1); }
+.artigo-tags li { font-size: 0.85rem; padding: 2px var(--s2); border-radius: var(--raio); background: var(--papel); border: 1px solid var(--tinta-2); }
+.artigo-tags .cultura-tag { background: var(--verde-claro); }
+.artigo-resultado, .artigo-muda, .artigo-resumo { margin: 0; }
+.artigo-muda { color: var(--tinta-2); }
+.artigo-resumo { padding-top: var(--s2); white-space: pre-line; }
+.artigo-como { margin: var(--s2) 0 0; padding-left: 1.2em; display: grid; gap: var(--s2); }

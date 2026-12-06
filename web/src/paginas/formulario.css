@@ -34,3 +34,18 @@
 .lista-admin .acoes { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .lista-admin .botao { min-height: 44px; font-size: 1.1rem; padding: 0 var(--s3); }
 .formulario .folha.larga { max-width: 1100px; overflow-x: auto; }
+
+.ferramentas { width: 100%; border-collapse: collapse; }
+.ferramentas tr { border-bottom: 1px solid var(--linha); }
+.ferramentas th, .ferramentas td { text-align: left; vertical-align: middle; padding: var(--s3) 0; }
+.ferramentas th { font-weight: 700; padding-right: var(--s3); }
+.ferramentas th span { display: block; font-weight: 400; font-size: 1rem; color: var(--tinta-2); }
+.ferramentas td { text-align: right; white-space: nowrap; }
+.ferramentas td a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.ferramentas td a:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.ferramentas td a:active { opacity: 0.8; }
+.ferramentas .bloqueada th { color: var(--tinta-2); }
+.em-breve { font-size: 1rem; color: var(--verde); font-weight: 700; white-space: normal; }
+.aviso-teste { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1) var(--s4);
+  padding: var(--s2) var(--s4); background: var(--papel-2); color: var(--tinta); font-size: 1rem; font-weight: 700; }
+@media (max-width: 560px) { .ferramentas td { white-space: normal; } }

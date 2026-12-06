@@ -1,10 +1,5 @@
-import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-
-// Public values (safe in the browser); they come from segredos/.env as VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const chave = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const supabase: SupabaseClient | null = url && chave ? createClient(url, chave) : null;
+import { api, type Api, type Sessao } from "./api";
 
 export type Plano = "produtor" | "agronomo" | "analista";
 export type Perfil = {
@@ -13,10 +8,10 @@ export type Perfil = {
 };
 
 type Conta = {
-  pronto: boolean; sessao: Session | null; perfil: Perfil | null; admin: boolean;
+  pronto: boolean; api: Api | null; sessao: Sessao | null; perfil: Perfil | null; admin: boolean;
   plano: Plano; recarregar: () => Promise<void>;
 };
-const Ctx = createContext<Conta>({ pronto: true, sessao: null, perfil: null, admin: false, plano: "produtor", recarregar: async () => {} });
+const Ctx = createContext<Conta>({ pronto: false, api: null, sessao: null, perfil: null, admin: false, plano: "produtor", recarregar: async () => {} });
 export const useConta = () => useContext(Ctx);
 
 /** Effective plan, mirroring plano_efetivo() in schema.sql: an expired paid plan counts as produtor. */
@@ -26,30 +21,29 @@ export function planoEfetivo(p: Perfil | null): Plano {
 }
 
 export function ProvedorConta({ children }: { children: ReactNode }) {
-  const [sessao, setSessao] = useState<Session | null>(null);
+  const [a, setA] = useState<Api | null>(null);
+  const [sessao, setSessao] = useState<Sessao | null>(null);
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [admin, setAdmin] = useState(false);
-  const [pronto, setPronto] = useState(!supabase);
+  const [pronto, setPronto] = useState(false);
 
-  async function carregar(s: Session | null) {
+  async function carregar(x: Api, s: Sessao | null) {
     setSessao(s);
-    if (!supabase || !s) { setPerfil(null); setAdmin(false); setPronto(true); return; }
-    const [p, a] = await Promise.all([
-      supabase.from("perfis").select("*").eq("id", s.user.id).maybeSingle(),
-      supabase.from("admins").select("user_id").eq("user_id", s.user.id).maybeSingle(),
-    ]);
-    setPerfil((p.data as Perfil) ?? null);
-    setAdmin(!!a.data);
-    setPronto(true);
+    const [p, ad] = s ? await Promise.all([x.perfil(s.id), x.ehAdmin(s.id)]) : [null, false];
+    setPerfil(p); setAdmin(ad); setPronto(true);
   }
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => carregar(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => { void carregar(s); });
-    return () => data.subscription.unsubscribe();
+    let parar = () => {};
+    api.then(async (x) => {
+      setA(x);
+      await carregar(x, await x.sessao());
+      parar = x.ouvir((s) => { void carregar(x, s); });
+    });
+    return () => parar();
   }, []);
 
-  const valor: Conta = { pronto, sessao, perfil, admin, plano: planoEfetivo(perfil), recarregar: () => carregar(sessao) };
+  const valor: Conta = { pronto, api: a, sessao, perfil, admin, plano: planoEfetivo(perfil),
+    recarregar: async () => { if (a) await carregar(a, await a.sessao()); } };
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

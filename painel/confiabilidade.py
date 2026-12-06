@@ -41,37 +41,7 @@ def visual(fig, titulo_y, altura=340, sufixo=""):
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Testando o modelo nos anos passados…")
 def prova_passado(_mod, produto, n_top=3, min_treino=3):
-    """Para cada ano Y: escolhe os n_top meses mais caros usando SÓ os anos antes de Y; mede o ganho real em Y."""
-    linhas = []
-    razoes = []
-    for nome_s, serie in _mod["series"].items():
-        r = serie / M._media_movel_12(serie)
-        d = pd.DataFrame({"serie": nome_s, "ano": [p.year for p in r.index], "mes": [p.month for p in r.index],
-                          "r": r.values, "preco": serie.values}).dropna(subset=["preco"])
-        # preço de cada mês ÷ média DA MESMA série naquele ano (só anos completos): assim a troca de Ceasas
-        # que informam no meio do ano não vira "época" falsa
-        cheio = d.groupby("ano")["mes"].transform("nunique") == 12
-        d["rel"] = np.where(cheio, d["preco"] / d.groupby("ano")["preco"].transform("mean"), np.nan)
-        razoes.append(d)
-    tudo = pd.concat(razoes)
-    anos = sorted(tudo["ano"].unique())
-    for ano in anos:
-        treino = tudo[(tudo["ano"] < ano)].dropna(subset=["r"])
-        if treino["ano"].nunique() < min_treino:
-            continue
-        idx = treino.groupby("mes")["r"].median()
-        if len(idx) < 12:
-            continue
-        top = list(idx.sort_values(ascending=False).head(n_top).index)
-        real = tudo[tudo["ano"] == ano].dropna(subset=["rel"]).groupby("mes")["rel"].median()
-        if len(real) < 12:
-            continue
-        ganho = real[top].mean() / real.mean() - 1
-        top_real = list(real.sort_values(ascending=False).head(n_top).index)
-        acertos = len(set(top) & set(real.sort_values(ascending=False).head(6).index))
-        linhas.append({"ano": ano, "anos_treino": treino["ano"].nunique(), "previstos": top, "mais_caros": top_real,
-                       "ganho": ganho, "acertos_top6": acertos})
-    return pd.DataFrame(linhas)
+    return M.prova_passado(_mod, n_top, min_treino)  # shared with coleta/exportar_web.py
 
 
 df, mensal, cult, pl, custos, perdas = M.carregar()

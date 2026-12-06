@@ -1,0 +1,20 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Commodities page */
+/* critique: one overview table, then one product at a time: four numbers, its price, its season, the fertilizer trade and the regional weather */
+.tabela-rolavel { overflow-x: auto; margin: var(--s3) 0; }
+.panorama { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 1rem; }
+.panorama th, .panorama td { text-align: left; padding: var(--s1) var(--s2); border-bottom: 1px solid var(--linha); vertical-align: top; }
+.panorama thead th { color: var(--tinta-2); }
+.panorama .grupo { padding-top: var(--s4); font-size: 1.05rem; border-bottom: 2px solid var(--tinta); }
+.panorama td small { display: block; color: var(--tinta-2); font-size: 0.85rem; }
+.panorama .link-botao { min-height: 32px; padding: 0; text-align: left; }
+.forca { display: inline-block; vertical-align: middle; width: 56px; height: 10px; margin-right: var(--s2); background: var(--papel-2); border-radius: 0 4px 4px 0; }
+.forca span { display: block; height: 100%; background: var(--serie-2); border-radius: 0 4px 4px 0; }
+.regioes { list-style: none; padding: 0; margin: var(--s3) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s3); }
+.regioes li { padding: var(--s3) var(--s4); background: var(--papel-2); border: 2px solid var(--tinta); border-radius: var(--raio); }
+.regioes h3 { font-size: 1.05rem; margin: 0 0 var(--s1); }
+.regioes p { margin: 0; }
+.regiao-alerta { margin-top: var(--s2) !important; font-weight: 700; }
+.regioes .com-alerta { background: var(--laranja-claro); }
+.fontes { margin: var(--s2) 0 0; padding-left: 1.2em; display: grid; gap: var(--s2); }
+.panorama .link-botao:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.panorama .link-botao:active { opacity: 0.7; }

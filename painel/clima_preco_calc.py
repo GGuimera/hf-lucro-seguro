@@ -160,3 +160,17 @@ def testar(mensal, pl, produto, lim):
                            "ext_media": alto.mean(), "ext_n": len(alto), "resto_media": resto.mean(),
                            "ini": comum.min(), "fim": comum.max()})
     return pd.DataFrame(linhas), txt_pesos, onde, clima, adj
+
+
+def testar_tudo(mensal, pl):
+    """Every crop with producing regions: all tests (with the Benjamini-Hochberg q) and, per crop, the inputs of its charts."""
+    lim = pd.read_csv(LIMITES, sep=";").set_index("produto")
+    res, info = [], {}
+    for p in sorted(set(pd.read_csv(POLOS_CULT, sep=";")["produto"])):
+        r, tp, onde, clima, adj = testar(mensal, pl, p, lim)
+        info[p] = {"pesos": tp, "onde": onde, "clima": clima, "adj": adj}
+        res.append(r)
+    R = pd.concat(res, ignore_index=True) if res else pd.DataFrame()
+    if len(R):
+        R["q"] = benjamini_hochberg(R["p"])
+    return R, info

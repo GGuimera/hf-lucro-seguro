@@ -2,20 +2,15 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Barra } from "../componentes/Barra";
 import { Pix } from "../componentes/Pix";
-import { supabase, type Plano } from "../conta";
+import { useConta, type Plano } from "../conta";
 import { PLANOS } from "../planos";
 import "./formulario.css";
 
 const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
 
-function traduzir(msg: string) {
-  if (/already registered|already exists/i.test(msg)) return "Este e-mail já tem conta. Entre ou recupere a senha.";
-  if (/password/i.test(msg)) return "A senha precisa de pelo menos 8 caracteres.";
-  if (/email/i.test(msg)) return "Confira o e-mail: parece incompleto.";
-  return "Não deu para criar a conta agora. Tente de novo em alguns minutos.";
-}
-
 export default function Cadastro() {
+  const { api } = useConta();
+  const ligado = !!api && api.modo !== "desligado";
   const [busca] = useSearchParams();
   const inicial = (PLANOS.some((p) => p.id === busca.get("plano")) ? busca.get("plano") : "produtor") as Plano;
   const [papel, setPapel] = useState<Plano>(inicial);
@@ -26,19 +21,14 @@ export default function Cadastro() {
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!supabase) return;
+    if (!api) return;
     const f = new FormData(e.currentTarget);
     setEnviando(true); setErro("");
-    const { data, error } = await supabase.auth.signUp({
-      email: String(f.get("email")).trim(), password: String(f.get("senha")),
-      options: {
-        data: { nome: String(f.get("nome")).trim(), papel, uf: String(f.get("uf") ?? ""), consentimento: "true" },
-        emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}#/conta`,
-      },
-    });
+    const r = await api.cadastrar({ email: String(f.get("email")).trim(), senha: String(f.get("senha")),
+      nome: String(f.get("nome")).trim(), papel, uf: String(f.get("uf") ?? "") });
     setEnviando(false);
-    if (error) return setErro(traduzir(error.message));
-    setFeito({ confirmar: !data.session });
+    if (r.erro) return setErro(r.erro);
+    setFeito({ confirmar: !!r.confirmar });
   }
 
   return (<>
@@ -53,11 +43,11 @@ export default function Cadastro() {
               <p>Sua conta já funciona como <b>Produtor</b>. O plano <b>{plano.nome}</b> é liberado quando o Pix for confirmado.</p>
               <Pix valor={plano.preco} plano={plano.nome} />
             </>) : <p>Pronto. Você já pode ver o resumo da sua cultura.</p>}
-            <Link to="/" className="botao">Ver minha cultura</Link>
+            <Link to="/painel" className="botao">Ir para meu painel</Link>
           </div>
         ) : (<>
           <h1 id="titulo">Criar conta</h1>
-          {!supabase && <p className="aviso" role="note">O cadastro ainda não está ligado. Volte em breve.</p>}
+          {!ligado && <p className="aviso" role="note">O cadastro ainda não está ligado. Volte em breve.</p>}
           <form className="pilha" onSubmit={enviar} noValidate={false}>
             <fieldset className="papeis">
               <legend>Você é</legend>
@@ -97,7 +87,7 @@ export default function Cadastro() {
             </label>
 
             {erro && <p className="erro" role="alert">{erro}</p>}
-            <button className="botao largo" disabled={!supabase || enviando}>
+            <button className="botao largo" disabled={!ligado || enviando}>
               {enviando ? "Criando conta…" : plano.preco ? `Criar conta e assinar ${plano.nome}` : "Criar conta grátis"}
             </button>
             {plano.preco > 0 && <p className="nota">Pagamento por Pix depois do cadastro. Até lá a conta funciona como Produtor.</p>}

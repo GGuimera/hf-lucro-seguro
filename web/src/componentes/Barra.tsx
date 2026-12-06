@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { supabase, useConta } from "../conta";
+import { useConta } from "../conta";
 
 export function Marca() {
   return (
@@ -14,16 +14,20 @@ export function Marca() {
 }
 
 export function Barra() {
-  const { sessao } = useConta();
+  const { sessao, api } = useConta();
   return (
     <header className="barra">
       <Marca />
       <nav aria-label="Conta">
+        <Link to="/precos">Preços</Link>
+        <Link to="/clima">Clima</Link>
+        <Link to="/noticias">Notícias</Link>
         {sessao ? (<>
-          <Link to="/conta">Minha conta</Link>
+          <Link to="/painel">Meu painel</Link>
+          <Link to="/conta">Conta</Link>
         </>) : (<>
           <Link to="/entrar">Entrar</Link>
-          {supabase && <Link to="/cadastro" className="so-largo">Criar conta</Link>}
+          {api && api.modo !== "desligado" && <Link to="/cadastro" className="so-largo">Criar conta</Link>}
         </>)}
       </nav>
     </header>

@@ -1,0 +1,22 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Analista pages (clima × preço, fatores, análises) */
+/* critique: the verdict first in three plain numbers, the honest conclusion right after, then the evidence: detail charts and the full table */
+.analista .precos-escolha.tres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.analista .panorama { min-width: 760px; }
+.analista .fontes { margin: var(--s2) 0 var(--s4); }
+.analista .grafico-tabela summary:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.analista .grafico-tabela summary:active { opacity: 0.8; }
+.analista .precos-escolha > label > input:not([type="range"]) { width: 100%; min-height: 48px; padding: 0 var(--s3); border: 2px solid var(--tinta); border-radius: var(--raio); font: inherit; background: var(--papel); color: var(--tinta); }
+.analista .precos-escolha > label > input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--verde); }
+.analista .precos-escolha input:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+.analista .precos-escolha input:active { border-color: var(--campo); }
+.analista .precos-escolha select:disabled { background: var(--papel-2); color: var(--tinta-2); border-style: dashed; cursor: not-allowed; }
+.analista .numeros dd.bom { color: var(--verde); }
+.analista .numeros dd.ruim { color: var(--vermelho); }
+.analista .selo { display: inline-block; padding: 0 var(--s2); border-radius: var(--raio); font-weight: 700; }
+.analista .selo-alta { background: var(--verde-claro); color: var(--campo-escuro); }
+.analista .selo-media { background: var(--laranja-claro); color: var(--tinta); }
+.analista .selo-baixa { background: var(--laranja-meio); color: var(--tinta); }
+.analista .passos { display: grid; gap: var(--s2); padding-left: var(--s5); }
+.analista .passos li { padding: var(--s2) var(--s3); border: 1px solid var(--linha); background: var(--papel-2); border-radius: var(--raio); }
+.analista .ajustes { margin: var(--s4) 0; }
+.analista .grade-lucro { min-width: 420px; }

@@ -1,0 +1,7 @@
+/* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · Dá para confiar? page */
+/* critique: three numbered questions on one sheet, each answered by plain numbers, one chart and the evidence underneath */
+.confiabilidade .secao { font-size: 1.4rem; margin: var(--s6) 0 var(--s2); padding-top: var(--s4); border-top: 2px solid var(--tinta); text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.confiabilidade .grafico-tabela { overflow-x: auto; } /* 5-column table scrolls inside its box on phones */
+.conferencias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s4); }
+.conferencias h3 { font-size: 1.1rem; margin: 0 0 var(--s2); }
+.conferencias ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--s2); }

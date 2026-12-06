@@ -1,5 +1,5 @@
 /* Hallmark · v2.0.0 · system: seed-packet world (impeccable, .impeccable/brief-inicio.md) · price chart */
-/* critique: two lines on one axis, this year solid orange, last year dashed blue; legend, one direct label, table view */
+/* critique: three lines on one axis: Ceasa this year orange, last year dashed blue, farmgate estimate green (slider 5-30%); legend, direct labels, table view */
 .grafico { margin: var(--s5) 0 0; padding-top: var(--s4); border-top: 3px solid var(--tinta); }
 .grafico figcaption { display: grid; gap: var(--s2); margin-bottom: var(--s2); }
 .grafico-titulo { font-size: 1.6rem; text-transform: uppercase; text-wrap: balance; }
@@ -18,3 +18,43 @@
 .grafico-tabela th, .grafico-tabela td { text-align: left; padding: var(--s1) var(--s2); border-bottom: 1px solid var(--linha); }
 .grafico-tabela thead th { color: var(--tinta-2); }
 @media (prefers-reduced-motion: reduce) { .grafico-tabela summary { transition: none; } }
+.traco-3 { border-top-color: var(--serie-3); }
+/* Farmgate estimate: the slider sets the share kept by middlemen; big thumb for a thumb on a phone. */
+.margem { display: grid; gap: var(--s1); margin: var(--s2) 0 var(--s3); padding: var(--s3) var(--s4); background: var(--papel-2); border-radius: var(--raio); }
+.margem label { font-weight: 700; }
+.margem label b { font-family: var(--f-display); font-size: 1.5rem; color: var(--serie-3); }
+.margem input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--serie-3); cursor: pointer; }
+.margem input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+.margem input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
+.margem input[type="range"]:focus-visible { outline: 3px solid var(--agora); outline-offset: 3px; }
+.margem input[type="range"]:active { cursor: grabbing; }
+.margem-escala { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--tinta-2); }
+.margem-conta { margin: var(--s1) 0 0; font-size: 1.05rem; }
+.margem-nota { margin: 0; font-size: 0.9rem; color: var(--tinta-2); }
+/* Shared pieces of the Preços page charts */
+.grafico-nota { margin: 0; font-size: 0.95rem; color: var(--tinta-2); }
+.ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--serie-2); opacity: 0.6; display: inline-block; }
+.alternar { display: flex; gap: var(--s2); margin-bottom: var(--s2); }
+.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.barra-linha { width: 100%; min-height: 48px; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; align-items: center; gap: var(--s3);
+  padding: var(--s2); border: 0; border-radius: var(--raio); background: transparent; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.barra-linha:hover { background: var(--papel-2); }
+.barra-linha:active { background: var(--verde-claro); }
+.barra-linha:focus-visible { outline: 3px solid var(--agora); outline-offset: 2px; }
+.barra-linha[aria-pressed="true"] { background: var(--laranja-claro); }
+.barra-nome { font-weight: 700; overflow-wrap: break-word; }
+.barra-trilho { height: 14px; background: var(--papel-2); border-radius: 0 4px 4px 0; }
+.barra-cheia { display: block; height: 100%; background: var(--serie-2); border-radius: 0 4px 4px 0; }
+.barra-linha[aria-pressed="true"] .barra-cheia { background: var(--serie-1); }
+.barra-valor { display: grid; text-align: right; font-weight: 700; white-space: nowrap; }
+.barra-valor small { font-weight: 400; font-size: 0.85rem; color: var(--serie-3); }
+.barra-sem { grid-column: 2 / -1; color: var(--tinta-2); }
+@media (max-width: 480px) {
+  .barra-linha { grid-template-columns: minmax(0, 1fr) auto; }
+  .barra-trilho { grid-column: 1 / -1; grid-row: 2; }
+}
+.caixa-cor { width: 14px; height: 14px; border-radius: 3px; display: inline-block; background: var(--serie-2); }
+.caixa-cor.serie-1 { background: var(--serie-1); }
+.caixa-cor.faixa { background: var(--serie-1); opacity: 0.25; }
+.traco-tinta { border-top: 2px solid var(--tinta); }
+.grafico-area.curto { min-height: 190px; }
